@@ -64,7 +64,13 @@ MIN_STUDIOS_PER_METRO = 3
 # Chicago. The scraper writes the metro ID based on which crawler-pass found
 # the record, not where the record actually is; without this check a Maps
 # result for a city-name collision in another state slides through unchallenged.
-MAX_STUDIO_KM_FROM_METRO = 60.0
+#
+# 2026-11-30: the single 60 km limit is replaced by a per-metro `maxKm` in
+# data/metros.json, sized from each metro's Census MSA county list (see each
+# metro's `limitSource`). 60 km was too tight for DFW/LA/Atlanta/Phoenix/Seattle
+# and too loose for nothing. A metro without its own limit is a HARD abort,
+# never a silent fallback to some default.
+MAX_ANY_METRO_KM = 120.0
 
 # The three launch metros that must all meet MIN_STUDIOS_PER_METRO.
 LAUNCH_METROS = {
@@ -213,12 +219,12 @@ def check_studio_locations(studios: list, metros_json_path: Path) -> dict:
 
     Two independent rules, both HARD aborts:
 
-      1. If the studio has coordinates and sits more than MAX_STUDIO_KM_FROM_METRO
-         from the metro's center, it is not in that metro — Fort Collins is not
+      1. If the studio has coordinates and sits more than that metro's own
+         maxKm (data/metros.json) from the metro's center, it is not in that metro — Fort Collins is not
          in Denver, Carmel IN is not in Chicago, Arlington VA is not in Denver.
 
-      2. If the studio's address ends with ", XX" and that two-letter state does
-         not match the metro's state, same verdict — the scraper has overwritten
+      2. If the studio's address ends with ", XX" and that two-letter state is
+         not one of the metro's allowedStates, same verdict — the scraper has overwritten
          the record's state with the metro's and left the city stale (the 2026-
          10-11 run wrote "Arlington, CO 22202" where ZIP 22202 is Virginia).
 
@@ -240,6 +246,19 @@ def check_studio_locations(studios: list, metros_json_path: Path) -> dict:
 
     metros = {m["metro"]: m for m in metros_raw if isinstance(m, dict)}
 
+    unlimited = [
+        mid for mid, m in metros.items()
+        if not isinstance(m.get("maxKm"), (int, float)) or not m.get("allowedStates")
+        or m["maxKm"] > MAX_ANY_METRO_KM
+    ]
+    if unlimited:
+        aborts.append(
+            f"metros.json: {', '.join(sorted(unlimited))} lack a valid maxKm "
+            f"(<= {MAX_ANY_METRO_KM:.0f}) and allowedStates — the location rule "
+            f"cannot judge their studios."
+        )
+        return {"aborts": aborts, "warns": warns, "report": report}
+
     violations: list = []
     for s in studios:
         metro_id = s.get("metro")
@@ -252,16 +271,19 @@ def check_studio_locations(studios: list, metros_json_path: Path) -> dict:
         if lat is not None and lng is not None:
             try:
                 d = _haversine_km(float(lat), float(lng), m["lat"], m["lng"])
-                if d > MAX_STUDIO_KM_FROM_METRO:
-                    reasons.append(f"{d:.0f}km from {m['name']} center")
+                if d > m["maxKm"]:
+                    reasons.append(f"{d:.0f}km from {m['name']} center (limit {m['maxKm']})")
             except (TypeError, ValueError):
                 pass
         addr = s.get("address") or ""
         addr_match = _ADDR_STATE_RE.search(addr)
         if addr_match:
             addr_state = addr_match.group(1)
-            if addr_state != m["state"]:
-                reasons.append(f"address state {addr_state} ≠ metro state {m['state']}")
+            if addr_state not in m["allowedStates"]:
+                reasons.append(
+                    f"address state {addr_state} not in {m['name']}'s "
+                    f"{'/'.join(m['allowedStates'])}"
+                )
         if reasons:
             violations.append((s.get("id"), metro_id, "; ".join(reasons)))
 

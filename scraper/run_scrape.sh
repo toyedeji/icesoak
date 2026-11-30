@@ -12,8 +12,21 @@ log() { echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] $*"; }
 log "=== IceSoak weekly scrape start ==="
 
 # 1. Pull latest repo state
-log "Pulling latest repo..."
 cd "${WORK_DIR}"
+# A run the quality gate blocked leaves its rejected studios.json (and registry,
+# redirects) on disk "for diagnosis". Left there, it becomes the NEXT run's
+# "previous" dataset: retention then counts misses against unpublished data,
+# and `git pull` can refuse to merge. Move it aside and start from HEAD.
+if ! git diff --quiet -- studios.json slug_registry.json questions.json netlify.toml; then
+    REJ="${SCRAPER_DIR}/last_rejected/$(date -u +%Y%m%dT%H%M%SZ)"
+    mkdir -p "${REJ}"
+    for f in studios.json slug_registry.json questions.json netlify.toml scraper/metro_report.json; do
+        [ -f "$f" ] && cp "$f" "${REJ}/" || true
+    done
+    git checkout -- studios.json slug_registry.json questions.json netlify.toml
+    log "Previous blocked run's outputs moved to ${REJ}; starting from HEAD."
+fi
+log "Pulling latest repo..."
 git pull
 
 # 2. Build image from local Dockerfile (avoids short-name registry resolution)
@@ -103,10 +116,12 @@ cd "${WORK_DIR}"
 # slug_registry.json pins each studio's live URL to its identity. If it is
 # not committed the registry resets every run and slug churn silently
 # returns — see processors/identity.py.
-git add studios.json questions.json slug_registry.json
+# netlify.toml: 301s written by the metro pass for studios that moved metro or
+# left coverage (scraper/metro_report.json lists them).
+git add studios.json questions.json slug_registry.json netlify.toml
 
 if git diff --cached --quiet; then
-    log "No changes in studios.json / questions.json — nothing to commit."
+    log "No changes in studios.json / questions.json / netlify.toml — nothing to commit."
     log "=== Done (no-op). ==="
     exit 0
 fi

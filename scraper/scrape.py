@@ -298,6 +298,28 @@ def partition_previous(previous: list, metro_filter: list[str] | None) -> tuple[
     return in_scope, untouched
 
 
+def _append_redirects(toml_path: Path, redirects: list) -> list:
+    """Append 301s to netlify.toml for URLs this run retired. Skips any `from`
+    already present (an existing rule wins; the quality gate checks targets)."""
+    if not redirects:
+        return []
+    text = toml_path.read_text(encoding="utf-8") if toml_path.exists() else ""
+    added = []
+    blocks = []
+    for frm, to, why in redirects:
+        if f'from = "{frm}"' in text:
+            log.warning("Redirect for %s already exists in netlify.toml — left as is", frm)
+            continue
+        blocks.append(
+            f"\n# metro-assign {date.today().isoformat()}: {why}\n"
+            f"[[redirects]]\n  from = \"{frm}\"\n  to = \"{to}\"\n  status = 301\n  force = false\n"
+        )
+        added.append({"from": frm, "to": to, "why": why})
+    if blocks:
+        toml_path.write_text(text.rstrip("\n") + "\n" + "".join(blocks), encoding="utf-8")
+    return added
+
+
 def _read_existing_questions(path: Path) -> list:
     if not path.exists():
         return []
@@ -459,6 +481,26 @@ async def run(
             rejected_no_identity,
         )
 
+    # ── Metro from the studio's own location (pass 1: fresh records) ────────
+    # Crawlers file every result under the metro they were SEARCHING; a chain's
+    # nationwide locator page or a Maps city-name collision therefore lands
+    # Virginia studios on the Denver page. After geocoding, the metro is
+    # re-decided from each record's coordinates (or its address City, ST) — see
+    # processors/metro_assign.py. Done before retention so identity keys (which
+    # embed the metro) match HEAD's correctly-filed records.
+    from processors.metro_assign import assign_metros, build_city_index, load_metros
+    metros_cfg = load_metros(REPO_ROOT / "data" / "metros.json")
+    city_index = build_city_index(ALL_METROS)
+    studios, moved_fresh, ooc_fresh = assign_metros(studios, metros_cfg, city_index)
+    moved_fresh_ids = {m["id"] for m in moved_fresh}
+    for m in moved_fresh:
+        log.info("Metro re-filed: %s  %s → %s (%s)", m["id"], m["from"], m["to"], m["reason"])
+    for o in ooc_fresh:
+        log.warning(
+            "OUT OF COVERAGE (not published): %s | %s | %s,%s | crawled under %s | %s",
+            o["name"], o["address"], o["lat"], o["lng"], o["crawl_metro"], o["reason"],
+        )
+
     # ── Write studios.json ───────────────────────────────────────────────────
     #
     # ONE path for both full and partial runs. The bug this replaces was
@@ -512,6 +554,61 @@ async def run(
     sticky = _apply_sticky_modalities(merged_studios, out)
     if sticky:
         log.info("Preserved modalities on %d studios that re-scraped empty.", sticky)
+
+    # ── Metro from the studio's own location (pass 2: whole dataset) ────────
+    # Covers records retention carried forward from HEAD, and fixes URLs:
+    #   same metro as HEAD          → keeps its slug and page
+    #   moved to another metro      → new slug from its real city; old URL 301s
+    #   now out of coverage         → removed; old URL 301s to the metro page
+    #                                 it used to appear on
+    head_metro = {s.get("id"): s.get("metro") for s in previous if s.get("id")}
+    unlocated: list = []
+    merged_studios, _moved_all, ooc_all = assign_metros(
+        merged_studios, metros_cfg, city_index, keep_unlocated=True, unlocated=unlocated)
+    for u in unlocated:
+        log.warning("UNLOCATED (kept, needs a human): %s [%s] has no address or coordinates",
+                    u["id"], u["metro"])
+    metro_slug = {m["metro"]: m["slug"] for m in metros_cfg}
+    redirects: list = []
+    renamed: list = []
+    from processors.merger import _slug as _city_slug
+    for s in merged_studios:
+        sid = s.get("id")
+        was = head_metro.get(sid)
+        stale_url = was is not None and was != s["metro"]
+        wrong_city_new = was is None and sid in moved_fresh_ids
+        if not (stale_url or wrong_city_new):
+            continue
+        new_id = registry.rename(sid, _city_slug(s["name"], s["city"]))
+        s["id"] = new_id
+        renamed.append({"from": sid, "to": new_id, "metro": s["metro"]})
+        if stale_url:
+            redirects.append((f"/studio/{sid}/", f"/studio/{new_id}/",
+                              f"moved {was} → {s['metro']}"))
+    for o in ooc_all:
+        was = head_metro.get(o["id"])
+        if was:
+            redirects.append((f"/studio/{o['id']}/", f"/cold-plunge/{metro_slug[was]}/",
+                              f"out of coverage ({o['reason']})"))
+        if o["id"] not in {x["id"] for x in ooc_fresh}:
+            log.warning(
+                "OUT OF COVERAGE (removed from HEAD data): %s | %s | %s,%s | was %s | %s",
+                o["name"], o["address"], o["lat"], o["lng"], was, o["reason"],
+            )
+    added = _append_redirects(REPO_ROOT / "netlify.toml", redirects)
+    report = {
+        "run_date": today,
+        "moved": [dict(m, new_id=next((r["to"] for r in renamed if r["from"] == m["id"]), m["id"]))
+                  for m in moved_fresh],
+        "renamed": renamed,
+        "out_of_coverage": ooc_fresh + [o for o in ooc_all if o["id"] not in {x["id"] for x in ooc_fresh}],
+        "redirects_added": added,
+        "unlocated_kept": unlocated,
+    }
+    (Path(__file__).resolve().parent / "metro_report.json").write_text(
+        json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    log.info("Metro pass: %d re-filed, %d renamed, %d out of coverage, %d redirects added",
+             len(moved_fresh), len(renamed), len(report["out_of_coverage"]), len(added))
 
     out.write_text(
         json.dumps(merged_studios, indent=2, ensure_ascii=False), encoding="utf-8"

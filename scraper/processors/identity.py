@@ -471,6 +471,20 @@ class SlugRegistry:
         self._taken.add(slug)
         return slug
 
+    def rename(self, old_slug: str, proposed_slug: str) -> str:
+        """Move a studio to a new slug (it changed metro, so its city-based URL
+        was wrong). Every identity key that pointed at `old_slug` now points at
+        the new one. `old_slug` stays reserved for the rest of this run; the
+        quality gate's redirect-shadow check guards later runs."""
+        if proposed_slug == old_slug:
+            return old_slug
+        new = self._first_free(proposed_slug)
+        for k, v in list(self._by_key.items()):
+            if v == old_slug:
+                self._by_key[k] = new
+        self._taken.add(new)
+        return new
+
     def _first_free(self, base: str) -> str:
         """base, else base-2, base-3, … — the deterministic collision ladder."""
         base = base or "studio"
