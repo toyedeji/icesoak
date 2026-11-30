@@ -141,20 +141,24 @@ def _extract_locations(content: str, franchise: dict, metro: dict, cities: list,
             r"|Pkwy|Pike|Hwy|Ct|Pl|Ste|Suite|Unit)\b[^\n]*?,\s*[A-Za-z .]+,\s*[A-Z]{2}\s*\d{5}",
             context,
         )
-        if full_m:
-            address = full_m.group(0).strip()
-        else:
-            # Fall back to the street line and compose with the matched city +
-            # metro state (both known facts, not guesses) so it geocodes.
-            street_m = re.search(
-                r"\d+\s+[A-Z][\w .]+?(?:St|Street|Ave|Avenue|Blvd|Dr|Drive|Rd|Road|Way|Ln|Lane"
-                r"|Pkwy|Pike|Hwy|Ct|Pl|Ste|Suite|Unit)\b[^\n,]*",
-                context,
-            )
-            address = (
-                f"{street_m.group(0).strip()}, {city_name}, {metro['state']}"
-                if street_m else None
-            )
+        if not full_m:
+            # No complete "street, City, ST ZIP" next to this line. The old
+            # fallback glued the nearest street on a NATIONWIDE locator page to
+            # the matched keyword and the search metro's state, which produced
+            # live records such as "SweatHouz Seattle, 934 Watters Creek Blvd"
+            # (an Allen, TX street) and "SweatHouz Philadelphia, 11934 Metcalf
+            # Avenue" (Overland Park, KS). An address we cannot read is not an
+            # address — skip the line rather than invent one.
+            continue
+        address = full_m.group(0).strip()
+        # City and state come from the address itself, never from the search
+        # metro; metro_assign.py then files the record by its geocoded point.
+        tail = re.search(r",\s*([A-Za-z .]+?)\s*,\s*([A-Z]{2})\s*\d{5}", address)
+        if not tail:
+            continue
+        city_name, addr_state = tail.group(1).strip(), tail.group(2)
+        if city_name in seen_cities:
+            continue
 
         name = f"{brand} {city_name}"
         seen_cities.add(city_name)
@@ -167,7 +171,7 @@ def _extract_locations(content: str, franchise: dict, metro: dict, cities: list,
             "lng": None,
             "status": "active",
             "brand": brand,
-            "state": metro["state"],
+            "state": addr_state,
             "neighborhood": None,
             "address": address,
             "website": None,

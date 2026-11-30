@@ -23,12 +23,20 @@ _NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 _USER_AGENT = "IceSoak/1.0 (https://icesoak.com; studio-directory geocoding)"
 _INTERVAL = 1.1  # Nominatim allows max 1 req/sec; 1.1s gives a small safety margin
 
-# Bounding boxes [lat_min, lat_max, lng_min, lng_max] per metro id
-_METRO_BBOX: dict[str, tuple[float, float, float, float]] = {
-    "denver_co":            (38.5,  40.5, -106.0, -104.0),
-    "dallas_fort_worth_tx": (32.0,  34.0,  -98.0,  -96.0),
-    "philadelphia_pa":      (39.5,  41.0,  -76.5,  -73.5),
-}
+# Sanity check for a forward-geocode result. It used to be a bounding box around
+# the metro being SEARCHED (only 3 of 11 metros had one), which threw away the
+# true coordinates of any studio the crawl had filed under the wrong metro and
+# left it to ship with no coordinates. A result is now kept when it falls inside
+# ANY covered metro's own limit (data/metros.json maxKm); metro_assign.py then
+# decides which metro that is. A result outside every metro is still discarded
+# as a probable mis-geocode — the address's own City, ST decides instead.
+from processors.metro_assign import haversine_km, load_metros  # noqa: E402
+
+try:
+    _METROS = load_metros()
+except (OSError, ValueError, json.JSONDecodeError) as _exc:  # pragma: no cover
+    log.warning("geocoder: metros.json unavailable (%s) — coordinate sanity check disabled", _exc)
+    _METROS = []
 
 # Addresses that look like scraper noise rather than real street addresses.
 # A real US address must contain at least one digit, a comma, and a US state code.
@@ -58,12 +66,15 @@ def _save_cache(cache: dict) -> None:
     _CACHE_FILE.write_text(json.dumps(cache, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
-def _in_metro_bbox(lat: float, lng: float, metro: str) -> bool:
-    bbox = _METRO_BBOX.get(metro)
-    if bbox is None:
-        return True  # unknown metro — don't reject
-    lat_min, lat_max, lng_min, lng_max = bbox
-    return lat_min <= lat <= lat_max and lng_min <= lng <= lng_max
+def _in_metro_bbox(lat: float, lng: float, metro: str = "") -> bool:
+    """True when (lat, lng) lies inside any covered metro's own limit.
+
+    `metro` (the crawl metro) is accepted for call-site compatibility and
+    deliberately ignored: the crawl metro is not evidence of location.
+    """
+    if not _METROS:
+        return True
+    return any(haversine_km(lat, lng, m["lat"], m["lng"]) <= m["maxKm"] for m in _METROS)
 
 
 # Strip suite/unit tokens from an address before a fallback geocode attempt
@@ -129,13 +140,18 @@ def _compose_address(street: Optional[str], rev: dict, state: str) -> Optional[s
     """Build 'street, City, ST ZIP' from a scraped street + reverse-geocode result.
 
     The street (if it is genuinely street-shaped) comes from the scraper; city/
-    ZIP come from reverse-geocoding the studio's EXACT coordinates; the state is
-    the studio's own field. A junk "street" is discarded and rebuilt from the
+    ZIP AND STATE come from reverse-geocoding the studio's EXACT coordinates.
+    The record's own `state` field is only a fallback: crawlers stamp it with
+    the SEARCH metro's state, which is how a Virginia SweatHouz became
+    "Arlington, CO 22202". A junk "street" is discarded and rebuilt from the
     reverse result. Nothing is guessed — this only labels a known point.
     """
     city = (rev.get("city") or rev.get("town") or rev.get("village")
             or rev.get("municipality") or rev.get("suburb") or rev.get("hamlet"))
     postcode = rev.get("postcode")
+    iso = rev.get("ISO3166-2-lvl4") or ""
+    if iso.startswith("US-") and len(iso) == 5:
+        state = iso[3:]
 
     street = (street or "").strip()
     if not (_STREET_OK_RE.match(street) and not _STREET_JUNK_RE.search(street)):

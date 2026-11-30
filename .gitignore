@@ -11,3 +11,6 @@ __pycache__/
 scraper/.last_studio_count
 scraper/quality_gate.log
 .claude/skills/
+scraper/metro_report.json
+scraper/last_rejected/
+scraper/auto_clean.log

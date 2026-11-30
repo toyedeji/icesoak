@@ -44,6 +44,12 @@ export interface Metro {
   lng: number;
   dense: boolean;
   blurb: string;
+  /** Furthest a studio may sit from (lat, lng) and still belong to this metro. Read by the scraper. */
+  maxKm?: number;
+  /** Address states this metro legitimately spans (Philadelphia: PA/NJ/DE/MD). */
+  allowedStates?: string[];
+  msaCode?: string;
+  limitSource?: string;
 }
 
 export interface QuestionSection {

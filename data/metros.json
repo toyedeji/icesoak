@@ -8,7 +8,13 @@
     "lat": 39.7392,
     "lng": -104.9903,
     "dense": false,
-    "blurb": "Front Range cold-therapy studios across the Denver metro."
+    "blurb": "Front Range cold-therapy studios across the Denver metro.",
+    "maxKm": 60,
+    "allowedStates": [
+      "CO"
+    ],
+    "msaCode": "19740",
+    "limitSource": "OMB Bulletin 23-01 metro delineation (Census list1_2023.xlsx) + Census 2023 Gazetteer county internal points: Denver-Aurora-Centennial, CO MSA (10 counties). Central counties' midpoints sit 10-58 km out (Adams/Arapahoe 58 km, mostly plains east of the built-up area); Castle Rock, Brighton and Boulder fall inside 60 km, Fort Collins (87 km, its own MSA) does not."
   },
   {
     "metro": "dallas_fort_worth_tx",
@@ -19,7 +25,13 @@
     "lat": 32.7767,
     "lng": -96.797,
     "dense": false,
-    "blurb": "Cold plunge, sauna, and contrast-therapy studios across the DFW metroplex."
+    "blurb": "Cold plunge, sauna, and contrast-therapy studios across the DFW metroplex.",
+    "maxKm": 90,
+    "allowedStates": [
+      "TX"
+    ],
+    "msaCode": "19100",
+    "limitSource": "OMB Bulletin 23-01 metro delineation (Census list1_2023.xlsx) + Census 2023 Gazetteer county internal points: Dallas-Fort Worth-Arlington, TX MSA (11 counties). Fort Worth itself is ~50 km from downtown Dallas; central counties' midpoints reach 69 km (Johnson) and Denton 56 km, so 90 km covers the metroplex out to Weatherford/Denton/McKinney."
   },
   {
     "metro": "philadelphia_pa",
@@ -30,7 +42,16 @@
     "lat": 39.9526,
     "lng": -75.1652,
     "dense": false,
-    "blurb": "Greater Philadelphia recovery studios for cold and heat therapy."
+    "blurb": "Greater Philadelphia recovery studios for cold and heat therapy.",
+    "maxKm": 65,
+    "allowedStates": [
+      "PA",
+      "NJ",
+      "DE",
+      "MD"
+    ],
+    "msaCode": "37980",
+    "limitSource": "OMB Bulletin 23-01 metro delineation (Census list1_2023.xlsx) + Census 2023 Gazetteer county internal points: Philadelphia-Camden-Wilmington, PA-NJ-DE-MD MSA (11 counties, 4 states). Central counties' midpoints reach 59 km (New Castle DE); 65 km covers Wilmington, Pottstown and Quakertown. Lancaster (101 km) and Bethlehem (78 km) are separate MSAs."
   },
   {
     "metro": "austin_tx",
@@ -41,7 +62,13 @@
     "lat": 30.2672,
     "lng": -97.7431,
     "dense": false,
-    "blurb": "Austin's growing wellness scene features cold plunge, sauna, and contrast-therapy studios across the city and surrounding suburbs."
+    "blurb": "Austin's growing wellness scene features cold plunge, sauna, and contrast-therapy studios across the city and surrounding suburbs.",
+    "maxKm": 60,
+    "allowedStates": [
+      "TX"
+    ],
+    "msaCode": "12420",
+    "limitSource": "OMB Bulletin 23-01 metro delineation (Census list1_2023.xlsx) + Census 2023 Gazetteer county internal points: Austin-Round Rock-San Marcos, TX MSA (5 counties). County midpoints reach 50 km (Caldwell); 60 km covers Georgetown, San Marcos and Bastrop."
   },
   {
     "metro": "chicago_il",
@@ -52,7 +79,14 @@
     "lat": 41.8781,
     "lng": -87.6298,
     "dense": true,
-    "blurb": "Chicago's dense urban wellness market includes cold plunge, infrared sauna, and contrast-therapy studios across the city's neighborhoods and suburbs."
+    "blurb": "Chicago's dense urban wellness market includes cold plunge, infrared sauna, and contrast-therapy studios across the city's neighborhoods and suburbs.",
+    "maxKm": 85,
+    "allowedStates": [
+      "IL",
+      "IN"
+    ],
+    "msaCode": "16980",
+    "limitSource": "OMB Bulletin 23-01 metro delineation (Census list1_2023.xlsx) + Census 2023 Gazetteer county internal points: Chicago-Naperville-Elgin, IL-IN MSA (13 counties, 2 states). Central counties' midpoints reach 84 km (McHenry); 85 km covers Elgin, Aurora, Joliet, Waukegan and NW Indiana."
   },
   {
     "metro": "atlanta_ga",
@@ -63,7 +97,13 @@
     "lat": 33.749,
     "lng": -84.388,
     "dense": false,
-    "blurb": "Atlanta's recovery studio scene spans Buckhead, Midtown, and surrounding suburbs with cold plunge, sauna, and contrast-therapy options."
+    "blurb": "Atlanta's recovery studio scene spans Buckhead, Midtown, and surrounding suburbs with cold plunge, sauna, and contrast-therapy options.",
+    "maxKm": 85,
+    "allowedStates": [
+      "GA"
+    ],
+    "msaCode": "12060",
+    "limitSource": "OMB Bulletin 23-01 metro delineation (Census list1_2023.xlsx) + Census 2023 Gazetteer county internal points: Atlanta-Sandy Springs-Roswell, GA MSA (29 counties). Central counties' midpoints reach 80 km (Dawson); Gwinnett/Cherokee/Forsyth/Coweta all inside 60 km."
   },
   {
     "metro": "seattle_wa",
@@ -74,7 +114,13 @@
     "lat": 47.6062,
     "lng": -122.3321,
     "dense": true,
-    "blurb": "Seattle's outdoor-oriented wellness culture supports a range of cold plunge, sauna, and contrast-therapy studios across the city and Eastside."
+    "blurb": "Seattle's outdoor-oriented wellness culture supports a range of cold plunge, sauna, and contrast-therapy studios across the city and Eastside.",
+    "maxKm": 80,
+    "allowedStates": [
+      "WA"
+    ],
+    "msaCode": "42660",
+    "limitSource": "OMB Bulletin 23-01 metro delineation (Census list1_2023.xlsx) + Census 2023 Gazetteer county internal points: Seattle-Tacoma-Bellevue, WA MSA (King, Pierce, Snohomish). County midpoints reach 65 km (Snohomish); 80 km covers Tacoma, Puyallup, Everett and Marysville. Vancouver WA (Portland MSA) and Redmond OR are outside."
   },
   {
     "metro": "miami_fl",
@@ -85,7 +131,13 @@
     "lat": 25.7617,
     "lng": -80.1918,
     "dense": false,
-    "blurb": "Miami's year-round warm climate makes cold plunge and contrast-therapy studios especially popular for recovery and performance."
+    "blurb": "Miami's year-round warm climate makes cold plunge and contrast-therapy studios especially popular for recovery and performance.",
+    "maxKm": 65,
+    "allowedStates": [
+      "FL"
+    ],
+    "msaCode": "33100",
+    "limitSource": "OMB Bulletin 23-01 metro delineation (Census list1_2023.xlsx) + Census 2023 Gazetteer county internal points: Miami-Fort Lauderdale-West Palm Beach, FL MSA. Covers the Miami-Dade and Fort Lauderdale (Broward, midpoint 56 km) divisions; the West Palm Beach division (Palm Beach County, midpoint 102 km) is deliberately excluded because it is not 'Miami' to a visitor."
   },
   {
     "metro": "nashville_tn",
@@ -96,7 +148,13 @@
     "lat": 36.1627,
     "lng": -86.7816,
     "dense": false,
-    "blurb": "Nashville's fast-growing wellness scene includes cold plunge, sauna, and contrast-therapy studios across the city and surrounding communities."
+    "blurb": "Nashville's fast-growing wellness scene includes cold plunge, sauna, and contrast-therapy studios across the city and surrounding communities.",
+    "maxKm": 60,
+    "allowedStates": [
+      "TN"
+    ],
+    "msaCode": "34980",
+    "limitSource": "OMB Bulletin 23-01 metro delineation (Census list1_2023.xlsx) + Census 2023 Gazetteer county internal points: Nashville-Davidson--Murfreesboro--Franklin, TN MSA (14 counties). Named principal cities Murfreesboro (~55 km) and Franklin (~30 km) are inside 60 km; central counties' midpoints reach 45 km (Sumner)."
   },
   {
     "metro": "los_angeles_ca",
@@ -107,7 +165,13 @@
     "lat": 34.0522,
     "lng": -118.2437,
     "dense": true,
-    "blurb": "LA's wellness culture runs deep \u2014 from Venice Beach recovery studios to Beverly Hills contrast therapy suites."
+    "blurb": "LA's wellness culture runs deep \u2014 from Venice Beach recovery studios to Beverly Hills contrast therapy suites.",
+    "maxKm": 90,
+    "allowedStates": [
+      "CA"
+    ],
+    "msaCode": "31080",
+    "limitSource": "OMB Bulletin 23-01 metro delineation (Census list1_2023.xlsx) + Census 2023 Gazetteer county internal points: Los Angeles-Long Beach-Anaheim, CA MSA (LA + Orange counties). Orange County's midpoint is 60 km out and LA County spans ~10,500 km2; 90 km covers Irvine, Mission Viejo, Santa Clarita and Pomona."
   },
   {
     "metro": "phoenix_az",
@@ -118,6 +182,12 @@
     "lat": 33.4484,
     "lng": -112.074,
     "dense": true,
-    "blurb": "Phoenix's year-round heat makes cold plunge and contrast therapy a serious lifestyle staple for athletes and wellness seekers."
+    "blurb": "Phoenix's year-round heat makes cold plunge and contrast therapy a serious lifestyle staple for athletes and wellness seekers.",
+    "maxKm": 80,
+    "allowedStates": [
+      "AZ"
+    ],
+    "msaCode": "38060",
+    "limitSource": "OMB Bulletin 23-01 metro delineation (Census list1_2023.xlsx) + Census 2023 Gazetteer county internal points: Phoenix-Mesa-Chandler, AZ MSA (Maricopa + Pinal). Maricopa midpoint 41 km; populated Pinal (San Tan Valley, Maricopa city, Casa Grande ~75 km) is inside 80 km."
   }
 ]
