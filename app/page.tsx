@@ -1,24 +1,40 @@
 import Link from "next/link";
-import { METROS, QUESTIONS, STUDIOS } from "@/lib/data";
+import { METROS, QUESTIONS } from "@/lib/data";
+import { studiosInMetro, VERTICALS, type Vertical } from "@/lib/studios";
 
 // Homepage / directory hub. Fully static, internally links the city <-> studio
 // <-> guide silo so crawlers and AI engines can traverse the whole site.
 export default function Home() {
   const featuredGuides = QUESTIONS.slice(0, 6);
-  const studioCount = STUDIOS.length;
+  // Count what a visitor can actually find: unique studios that appear on at
+  // least one of the metro's four modality pages. A studio offering cold
+  // plunge AND sauna is counted once. Records with no known modality (the
+  // scraper could not tell what they offer) are on no city page, so they are
+  // not counted here either — the hero, the tiles and the city pages agree.
+  const listed = (key: string) =>
+    studiosInMetro(key).filter((s) =>
+      (Object.keys(VERTICALS) as Vertical[]).some((v) => VERTICALS[v].predicate(s)),
+    );
+  const perMetro = METROS.map((m) => ({
+    m,
+    total: listed(m.metro).length,
+    cold: studiosInMetro(m.metro).filter(VERTICALS["cold-plunge"].predicate).length,
+  }));
+  const studioCount = perMetro.reduce((a, x) => a + x.total, 0);
 
   return (
     <>
       <section className="hero">
         <div className="wrap">
-          <h1>Find verified cold plunge, sauna &amp; contrast-therapy studios</h1>
+          <h1>Find cold plunge, sauna &amp; contrast-therapy studios</h1>
           <p className="lead">
             IceSoak is a factual directory of {studioCount} recovery studios across{" "}
-            {METROS.length} metros — with modalities, maps, and a last-verified
-            date on every listing. No hype, just the numbers you need to choose.
+            {METROS.length} metros — with modalities and maps, and the date we
+            last checked the studio&apos;s own website wherever we have done so.
+            No hype, just the numbers you need to choose.
           </p>
           <div className="cta-row">
-            <Link className="btn" href="/cold-plunge/denver/">
+            <Link className="btn" href="/cold-plunge/">
               Browse cold plunge
             </Link>
             <Link className="btn btn--ghost" href="/guides/">
@@ -32,26 +48,20 @@ export default function Home() {
         <section className="section">
           <h2>Browse by metro</h2>
           <div className="tiles">
-            {METROS.map((m) => {
-              // Count cold-plunge studios only, so the tile matches what the
-              // destination /cold-plunge/<slug>/ page actually lists. Counting
-              // every modality here would read as 30 studios but the clicked
-              // page would show 18 — the mismatch this fix exists to end.
-              const count = STUDIOS.filter(
-                (s) => s.metro === m.metro && (s.modalities ?? []).includes("cold_plunge"),
-              ).length;
-              return (
-                <Link key={m.slug} className="tile" href={`/cold-plunge/${m.slug}/`}>
-                  <strong>
-                    {m.name}, {m.state}
-                  </strong>
-                  <span className="tile__count">
-                    {count} cold plunge {count === 1 ? "studio" : "studios"}
-                  </span>
-                  <span className="tile__blurb">{m.blurb}</span>
-                </Link>
-              );
-            })}
+            {perMetro.map(({ m, total, cold }) => (
+              // The tile shows the metro's unique studio total (these sum to
+              // the hero number) and the cold-plunge count, which is exactly
+              // what the destination /cold-plunge/<slug>/ page lists.
+              <Link key={m.slug} className="tile" href={`/cold-plunge/${m.slug}/`}>
+                <strong>
+                  {m.name}, {m.state}
+                </strong>
+                <span className="tile__count">
+                  {total} {total === 1 ? "studio" : "studios"} · {cold} with cold plunge
+                </span>
+                <span className="tile__blurb">{m.blurb}</span>
+              </Link>
+            ))}
           </div>
         </section>
 
@@ -60,25 +70,25 @@ export default function Home() {
           <div className="tiles">
             <ModalityTile
               emoji="🧊"
-              href="/cold-plunge/denver/"
+              href="/cold-plunge/"
               title="Cold plunge"
               sub="Cold-water immersion around 50°F"
             />
             <ModalityTile
               emoji="🌡️"
-              href="/sauna/dallas-fort-worth/"
+              href="/sauna/"
               title="Sauna"
               sub="Traditional and infrared heat"
             />
             <ModalityTile
               emoji="☀️"
-              href="/infrared-sauna/dallas-fort-worth/"
+              href="/infrared-sauna/"
               title="Infrared sauna"
               sub="Direct-heat sessions, 110–135°F"
             />
             <ModalityTile
               emoji="♨️"
-              href="/contrast-therapy/denver/"
+              href="/contrast-therapy/"
               title="Contrast therapy"
               sub="Alternating heat and cold"
             />
