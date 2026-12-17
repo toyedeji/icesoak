@@ -4,6 +4,15 @@
 # Safe to run standalone: ./scraper/indexnow_submit_all.sh
 set -euo pipefail
 
+# Off unless ICESOAK_INDEXNOW=on. The check lives here as well as in
+# run_scrape.sh because a run already in progress keeps executing the copy of
+# run_scrape.sh it started with: the first run after a deploy pulls the new
+# code but still calls this file through the old script.
+if [ "${ICESOAK_INDEXNOW:-off}" != "on" ]; then
+    echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] [indexnow] skipped (ICESOAK_INDEXNOW is not 'on')"
+    exit 0
+fi
+
 WORK_DIR="${ICESOAK_WORK_DIR:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel 2>/dev/null || echo /opt/icesoak)}"
 HOST="icesoak.com"
 KEY="556dd95d467282715541d2d05a4f9e203b8415c6"
