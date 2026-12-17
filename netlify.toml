@@ -656,3 +656,223 @@
   to = "/studio/sweathouz-media-contrast-therapy-studio-cherry-hill/"
   status = 301
   force = false
+
+# ---------------------------------------------------------------------------
+# 2026-12-17: retire 37 records stuck at missed_runs=2 since the 2026-10-12 run.
+# Each weekly run since then hit their third miss, retention dropped 36 of them,
+# the churn gate (5%) aborted, nothing was committed, and the same records came
+# back the next week. 26 are franchise-locator records built by the old address
+# fallback (wrong streets, no coordinates) that the fixed crawler no longer
+# emits; 11 are Maps records no crawl has returned since. Retention does not
+# write redirects for its own drops, so they are added here. Unforced, like
+# every /studio/ rule: if a crawl re-finds a studio its page wins again.
+# ---------------------------------------------------------------------------
+[[redirects]]
+  from = "/studio/sweathouz-midtown-midtown/"
+  to = "/cold-plunge/atlanta/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/sweathouz-georgetown-georgetown/"
+  to = "/cold-plunge/austin/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/sweathouz-austin-austin/"
+  to = "/cold-plunge/austin/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/sweathouz-chicago-chicago/"
+  to = "/cold-plunge/chicago/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/sweathouz-naperville-naperville/"
+  to = "/cold-plunge/chicago/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/sweathouz-lakeview-lakeview/"
+  to = "/cold-plunge/chicago/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/pause-studio-southlake-southlake/"
+  to = "/cold-plunge/dallas-fort-worth/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/sweathouz-arlington-arlington/"
+  to = "/cold-plunge/dallas-fort-worth/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/perspire-sauna-studio-fort-worth-waterside-fort-worth/"
+  to = "/cold-plunge/dallas-fort-worth/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/sweathouz-plano-plano/"
+  to = "/cold-plunge/dallas-fort-worth/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/sweathouz-allen-allen/"
+  to = "/cold-plunge/dallas-fort-worth/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/sweathouz-highlands-ranch-highlands-ranch/"
+  to = "/cold-plunge/denver/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/sweathouz-aventura-aventura/"
+  to = "/cold-plunge/miami/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/sweathouz-miami-miami/"
+  to = "/cold-plunge/miami/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/sweathouz-nashville-nashville/"
+  to = "/cold-plunge/nashville/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/sweathouz-franklin-franklin/"
+  to = "/cold-plunge/nashville/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/sweathouz-philadelphia-philadelphia/"
+  to = "/cold-plunge/philadelphia/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/warriors-garden-spa-and-recovery-jenkintown/"
+  to = "/cold-plunge/philadelphia/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/sweathouz-seattle-seattle/"
+  to = "/cold-plunge/seattle/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/contrast-studio-denver-denver/"
+  to = "/cold-plunge/denver/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/sweathouz-denver-denver/"
+  to = "/cold-plunge/denver/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/sweathouz-germantown-germantown/"
+  to = "/cold-plunge/nashville/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/contrast-studio-media-media/"
+  to = "/cold-plunge/philadelphia/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/contrast-studio-philadelphia-philadelphia/"
+  to = "/cold-plunge/philadelphia/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/salt-cedar-sauna-seattle-seattle/"
+  to = "/cold-plunge/seattle/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/burbank-infrared-sauna-los-angeles/"
+  to = "/cold-plunge/los-angeles/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/the-ocean-lab-contrast-therapy-austin/"
+  to = "/cold-plunge/austin/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/cryo-n-more-plano/"
+  to = "/cold-plunge/dallas-fort-worth/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/urban-sweat---dallas-dallas/"
+  to = "/cold-plunge/dallas-fort-worth/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/melt-well-sauna-plunge-studio-austin/"
+  to = "/cold-plunge/austin/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/sweathouz-naperville-contrast-therapy-studio-evanston/"
+  to = "/cold-plunge/chicago/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/recovery-lounge-franklin/"
+  to = "/cold-plunge/nashville/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/miami-infrared-sauna-wholesaler-coral-gables/"
+  to = "/cold-plunge/miami/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/cr-recovery-center-pilates-miami/"
+  to = "/cold-plunge/miami/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/studio/beem-light-sauna---atlanta-glenwood-atlanta/"
+  to = "/cold-plunge/atlanta/"
+  status = 301
+  force = false

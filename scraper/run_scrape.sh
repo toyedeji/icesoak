@@ -134,8 +134,14 @@ git -c user.name="toyedeji" \
 git push
 log "Committed and pushed."
 
-# 6. Submit all URLs to IndexNow so Bing/Yandex re-crawl promptly (only on real data changes)
-ICESOAK_WORK_DIR="${WORK_DIR}" bash "${SCRAPER_DIR}/indexnow_submit_all.sh" \
-    || log "IndexNow submission failed (non-fatal)"
+# 6. Submit all URLs to IndexNow so Bing/Yandex re-crawl promptly (only on real data changes).
+#    OFF unless ICESOAK_INDEXNOW=on is set: the owner turns search-engine pings
+#    back on deliberately, not as a side effect of the weekly refresh restarting.
+if [ "${ICESOAK_INDEXNOW:-off}" = "on" ]; then
+    ICESOAK_WORK_DIR="${WORK_DIR}" bash "${SCRAPER_DIR}/indexnow_submit_all.sh" \
+        || log "IndexNow submission failed (non-fatal)"
+else
+    log "IndexNow ping skipped (ICESOAK_INDEXNOW is not 'on')."
+fi
 
 log "=== Done. ==="
