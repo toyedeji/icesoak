@@ -108,8 +108,8 @@ export default function Page() {
 
         <p>
           Related reading:{" "}
-          <Link href="/guides/what-do-10-minutes-in-an-infrared-sauna-do/">
-            what 10 minutes in an infrared sauna does
+          <Link href="/guides/what-does-10-minutes-in-a-sauna-do/">
+            what 10 minutes in a sauna does
           </Link>{" "}
           and{" "}
           <Link href="/guides/how-often-is-a-sauna-good-for-you/">
